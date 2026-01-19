@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="DashMiles">
+  <title>DashMiles</title>
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%23FF6B35' width='100' height='100' rx='20'/><text x='50' y='68' text-anchor='middle' font-size='50'>🚗</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #0D0D0D 0%, #1A1A1A 100%);
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      color: #FFFFFF;
+      overflow-x: hidden;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    
+    .container {
+      max-width: 100%;
+      min-height: 100vh;
+    }
+    
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 20px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .logo {
+      font-size: 28px;
+    }
+    
+    .logo-text {
+      font-size: 22px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #FF6B35 0%, #FF8F5E 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.5px;
+    }
+    
+    .year-total {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    
+    .year-total-label {
+      font-size: 11px;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .year-total-value {
+      font-size: 18px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      color: #FF6B35;
+    }
+    
+    .stats-card {
+      margin: 16px 20px;
+      padding: 20px;
+      background: linear-gradient(135deg, rgba(255,107,53,0.12) 0%, rgba(255,107,53,0.04) 100%);
+      border-radius: 16px;
+      border: 1px solid rgba(255,107,53,0.15);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+    
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      color: #FFF;
+    }
+    
+    .stat-label {
+      font-size: 10px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .stat-divider {
+      width: 1px;
+      height: 36px;
+      background: rgba(255,255,255,0.1);
+    }
+    
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 0 20px;
+      margin-bottom: 16px;
+    }
+    
+    .tab {
+      flex: 1;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.04);
+      border: none;
+      border-radius: 10px;
+      color: #888;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .tab.active {
+      background: rgba(255,107,53,0.15);
+      color: #FF6B35;
+    }
+    
+    .content {
+      padding: 0 20px 100px;
+      animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .view {
+      display: none;
+    }
+    
+    .view.active {
+      display: block;
+    }
+    
+    .date-display {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 12px;
+      margin-bottom: 24px;
+    }
+    
+    .date-icon {
+      font-size: 20px;
+    }
+    
+    .date-text {
+      font-size: 15px;
+      font-weight: 500;
+      color: #CCC;
+    }
+    
+    .error {
+      padding: 12px 16px;
+      background: rgba(255,59,48,0.15);
+      border-radius: 10px;
+      color: #FF6B6B;
+      font-size: 14px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    
+    .error.show {
+      display: block;
+    }
+    
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    
+    .label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding-left: 4px;
+    }
+    
+    .input {
+      width: 100%;
+      padding: 18px 16px;
+      background: rgba(255,255,255,0.06);
+      border: 2px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      color: #FFF;
+      font-size: 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+    
+    .input:focus {
+      outline: none;
+      border-color: #FF6B35;
+      box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.2);
+    }
+    
+    .preview {
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      background: linear-gradient(135deg, rgba(52,199,89,0.15) 0%, rgba(52,199,89,0.05) 100%);
+      border-radius: 12px;
+      border: 1px solid rgba(52,199,89,0.2);
+      margin-bottom: 16px;
+    }
+    
+    .preview.show {
+      display: flex;
+    }
+    
+    .preview-label {
+      color: #888;
+      font-size: 14px;
+    }
+    
+    .preview-value {
+      color: #34C759;
+      font-size: 24px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    
+    .add-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(135deg, #FF6B35 0%, #FF8F5E 100%);
+      border: none;
+      border-radius: 14px;
+      color: #FFF;
+      font-size: 17px;
+      font-weight: 700;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      cursor: pointer;
+      margin-top: 8px;
+      box-shadow: 0 4px 20px rgba(255,107,53,0.3);
+      transition: all 0.2s ease;
+    }
+    
+    .add-button:active {
+      transform: scale(0.98);
+    }
+    
+    .year-selector {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    
+    .year-button {
+      padding: 10px 20px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      color: #888;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    
+    .year-button.active {
+      background: rgba(255,107,53,0.15);
+      border-color: rgba(255,107,53,0.3);
+      color: #FF6B35;
+    }
+    
+    .entries-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      gap: 12px;
+    }
+    
+    .empty-icon {
+      font-size: 48px;
+      opacity: 0.5;
+    }
+    
+    .empty-text {
+      color: #666;
+      font-size: 15px;
+    }
+    
+    .entry-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    
+    .entry-main {
+      flex: 1;
+    }
+    
+    .entry-date {
+      font-size: 15px;
+      font-weight: 600;
+      color: #FFF;
+      margin-bottom: 4px;
+    }
+    
+    .entry-odometer {
+      font-size: 12px;
+      color: #666;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    
+    .entry-miles {
+      display: flex;
+      align-items: baseline;
+      gap: 2px;
+    }
+    
+    .entry-miles-value {
+      font-size: 22px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      color: #FF6B35;
+    }
+    
+    .entry-miles-unit {
+      font-size: 12px;
+      color: #888;
+    }
+    
+    .delete-button {
+      width: 32px;
+      height: 32px;
+      background: rgba(255,59,48,0.1);
+      border: none;
+      border-radius: 8px;
+      color: #FF3B30;
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    
+    .summary-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    
+    .summary-icon {
+      font-size: 28px;
+    }
+    
+    .summary-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #FFF;
+      margin: 0;
+    }
+    
+    .year-card {
+      padding: 20px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.06);
+      margin-bottom: 16px;
+    }
+    
+    .year-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    
+    .year-card-year {
+      font-size: 24px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      color: #FF6B35;
+    }
+    
+    .year-card-trips {
+      font-size: 13px;
+      color: #666;
+      background: rgba(255,255,255,0.06);
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+    
+    .year-card-stats {
+      display: flex;
+      justify-content: space-around;
+    }
+    
+    .year-card-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    
+    .year-card-stat-value {
+      font-size: 24px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      color: #FFF;
+    }
+    
+    .year-card-stat-value.green {
+      color: #34C759;
+    }
+    
+    .year-card-stat-label {
+      font-size: 11px;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    
+    .disclaimer {
+      font-size: 11px;
+      color: #555;
+      line-height: 1.5;
+      padding: 16px;
+      background: rgba(255,255,255,0.02);
+      border-radius: 10px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <div class="logo-container">
+        <div class="logo">🚗</div>
+        <span class="logo-text">DashMiles</span>
+      </div>
+      <div class="year-total">
+        <span class="year-total-label" id="currentYearLabel"></span>
+        <span class="year-total-value" id="currentYearTotal">0 mi</span>
+      </div>
+    </div>
+
+    <!-- Stats Card -->
+    <div class="stats-card">
+      <div class="stat-item">
+        <span class="stat-value" id="statMiles">0</span>
+        <span class="stat-label">Miles This Year</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-value" id="statDeduction">$0.00</span>
+        <span class="stat-label">Tax Deduction*</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <span class="stat-value" id="statTrips">0</span>
+        <span class="stat-label">Trips</span>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab active" data-view="add">+ Add Trip</button>
+      <button class="tab" data-view="history">History</button>
+      <button class="tab" data-view="summary">Tax Summary</button>
+    </div>
+
+    <!-- Content -->
+    <div class="content">
+      <!-- Add View -->
+      <div class="view active" id="addView">
+        <div class="date-display">
+          <span class="date-icon">📅</span>
+          <span class="date-text" id="todayDate"></span>
+        </div>
+
+        <div class="error" id="errorMsg"></div>
+
+        <div class="input-group">
+          <label class="label">Start Odometer</label>
+          <input type="number" class="input" id="startOdometer" placeholder="e.g., 45230" inputmode="decimal">
+        </div>
+
+        <div class="input-group">
+          <label class="label">End Odometer</label>
+          <input type="number" class="input" id="endOdometer" placeholder="e.g., 45267" inputmode="decimal">
+        </div>
+
+        <div class="preview" id="preview">
+          <span class="preview-label">This trip:</span>
+          <span class="preview-value" id="previewMiles">0 miles</span>
+        </div>
+
+        <button class="add-button" id="addButton">
+          <span>✓</span>
+          Log Trip
+        </button>
+      </div>
+
+      <!-- History View -->
+      <div class="view" id="historyView">
+        <div class="year-selector" id="yearSelector"></div>
+        <div class="entries-list" id="entriesList"></div>
+      </div>
+
+      <!-- Summary View -->
+      <div class="view" id="summaryView">
+        <div class="summary-header">
+          <span class="summary-icon">📊</span>
+          <h2 class="summary-title">Tax Summary by Year</h2>
+        </div>
+        <div id="summaryList"></div>
+        <div class="disclaimer">
+          * Based on 2024 IRS standard mileage rate of $0.67/mile for business use. 
+          Consult a tax professional for actual deduction eligibility.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const IRS_RATE = 0.67;
+    let entries = [];
+    let selectedYear = new Date().getFullYear();
+
+    // Load entries from localStorage
+    function loadEntries() {
+      const saved = localStorage.getItem('dashmiles-entries');
+      if (saved) {
+        entries = JSON.parse(saved);
+      }
+      updateUI();
+    }
+
+    // Save entries to localStorage
+    function saveEntries() {
+      localStorage.setItem('dashmiles-entries', JSON.stringify(entries));
+    }
+
+    // Get years from entries
+    function getYears() {
+      const years = [...new Set(entries.map(e => new Date(e.date).getFullYear()))];
+      if (!years.includes(new Date().getFullYear())) {
+        years.push(new Date().getFullYear());
+      }
+      return years.sort((a, b) => b - a);
+    }
+
+    // Get entries for a specific year
+    function getEntriesForYear(year) {
+      return entries.filter(e => new Date(e.date).getFullYear() === year);
+    }
+
+    // Get total miles for a year
+    function getTotalMilesForYear(year) {
+      return getEntriesForYear(year).reduce((sum, e) => sum + e.miles, 0);
+    }
+
+    // Format date
+    function formatDate(isoDate) {
+      const date = new Date(isoDate);
+      return date.toLocaleDateString('en-US', { 
+        month: 'short', 
+        day: 'numeric',
+        weekday: 'short'
+      });
+    }
+
+    // Format full date
+    function formatFullDate(date) {
+      return date.toLocaleDateString('en-US', { 
+        weekday: 'long', 
+        month: 'long', 
+        day: 'numeric',
+        year: 'numeric'
+      });
+    }
+
+    // Update all UI elements
+    function updateUI() {
+      const currentYear = new Date().getFullYear();
+      const currentYearMiles = getTotalMilesForYear(currentYear);
+      const currentYearTrips = getEntriesForYear(currentYear).length;
+
+      // Header
+      document.getElementById('currentYearLabel').textContent = `${currentYear} Total`;
+      document.getElementById('currentYearTotal').textContent = `${currentYearMiles.toLocaleString()} mi`;
+
+      // Stats
+      document.getElementById('statMiles').textContent = currentYearMiles.toLocaleString();
+      document.getElementById('statDeduction').textContent = `$${(currentYearMiles * IRS_RATE).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+      document.getElementById('statTrips').textContent = currentYearTrips;
+
+      // Today's date
+      document.getElementById('todayDate').textContent = formatFullDate(new Date());
+
+      // Year selector
+      const yearSelector = document.getElementById('yearSelector');
+      yearSelector.innerHTML = getYears().map(year => 
+        `<button class="year-button ${year === selectedYear ? 'active' : ''}" data-year="${year}">${year}</button>`
+      ).join('');
+
+      // Entries list
+      const entriesList = document.getElementById('entriesList');
+      const yearEntries = getEntriesForYear(selectedYear);
+      
+      if (yearEntries.length === 0) {
+        entriesList.innerHTML = `
+          <div class="empty-state">
+            <span class="empty-icon">📝</span>
+            <p class="empty-text">No trips logged for ${selectedYear}</p>
+          </div>
+        `;
+      } else {
+        entriesList.innerHTML = yearEntries.map(entry => `
+          <div class="entry-card">
+            <div class="entry-main">
+              <div class="entry-date">${formatDate(entry.date)}</div>
+              <div class="entry-odometer">${entry.startOdometer.toLocaleString()} → ${entry.endOdometer.toLocaleString()}</div>
+            </div>
+            <div class="entry-miles">
+              <span class="entry-miles-value">${entry.miles}</span>
+              <span class="entry-miles-unit">mi</span>
+            </div>
+            <button class="delete-button" data-id="${entry.id}">×</button>
+          </div>
+        `).join('');
+      }
+
+      // Summary list
+      const summaryList = document.getElementById('summaryList');
+      summaryList.innerHTML = getYears().map(year => {
+        const miles = getTotalMilesForYear(year);
+        const deduction = miles * IRS_RATE;
+        const trips = getEntriesForYear(year).length;
+        
+        return `
+          <div class="year-card">
+            <div class="year-card-header">
+              <span class="year-card-year">${year}</span>
+              <span class="year-card-trips">${trips} trips</span>
+            </div>
+            <div class="year-card-stats">
+              <div class="year-card-stat">
+                <span class="year-card-stat-value">${miles.toLocaleString()}</span>
+                <span class="year-card-stat-label">Total Miles</span>
+              </div>
+              <div class="year-card-stat">
+                <span class="year-card-stat-value green">$${deduction.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+                <span class="year-card-stat-label">Deduction @ $${IRS_RATE}/mi</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Update preview
+    function updatePreview() {
+      const start = parseFloat(document.getElementById('startOdometer').value);
+      const end = parseFloat(document.getElementById('endOdometer').value);
+      const preview = document.getElementById('preview');
+      
+      if (!isNaN(start) && !isNaN(end) && end > start) {
+        const miles = (end - start).toFixed(1);
+        document.getElementById('previewMiles').textContent = `${miles} miles`;
+        preview.classList.add('show');
+      } else {
+        preview.classList.remove('show');
+      }
+    }
+
+    // Add entry
+    function addEntry() {
+      const startInput = document.getElementById('startOdometer');
+      const endInput = document.getElementById('endOdometer');
+      const errorMsg = document.getElementById('errorMsg');
+      
+      const start = parseFloat(startInput.value);
+      const end = parseFloat(endInput.value);
+
+      if (isNaN(start) || isNaN(end)) {
+        errorMsg.textContent = '⚠️ Please enter valid numbers';
+        errorMsg.classList.add('show');
+        return;
+      }
+
+      if (end <= start) {
+        errorMsg.textContent = '⚠️ End odometer must be greater than start';
+        errorMsg.classList.add('show');
+        return;
+      }
+
+      const newEntry = {
+        id: Date.now(),
+        date: new Date().toISOString(),
+        startOdometer: start,
+        endOdometer: end,
+        miles: Math.round((end - start) * 10) / 10
+      };
+
+      entries.unshift(newEntry);
+      saveEntries();
+      
+      startInput.value = '';
+      endInput.value = '';
+      errorMsg.classList.remove('show');
+      document.getElementById('preview').classList.remove('show');
+      
+      updateUI();
+    }
+
+    // Delete entry
+    function deleteEntry(id) {
+      entries = entries.filter(e => e.id !== id);
+      saveEntries();
+      updateUI();
+    }
+
+    // Switch view
+    function switchView(viewName) {
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.classList.toggle('active', tab.dataset.view === viewName);
+      });
+      document.querySelectorAll('.view').forEach(view => {
+        view.classList.toggle('active', view.id === viewName + 'View');
+      });
+    }
+
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      loadEntries();
+
+      // Tab clicks
+      document.querySelectorAll('.tab').forEach(tab => {
+        tab.addEventListener('click', () => switchView(tab.dataset.view));
+      });
+
+      // Input changes for preview
+      document.getElementById('startOdometer').addEventListener('input', updatePreview);
+      document.getElementById('endOdometer').addEventListener('input', updatePreview);
+
+      // Add button
+      document.getElementById('addButton').addEventListener('click', addEntry);
+
+      // Year selector clicks (delegated)
+      document.getElementById('yearSelector').addEventListener('click', (e) => {
+        if (e.target.classList.contains('year-button')) {
+          selectedYear = parseInt(e.target.dataset.year);
+          updateUI();
+        }
+      });
+
+      // Delete button clicks (delegated)
+      document.getElementById('entriesList').addEventListener('click', (e) => {
+        if (e.target.classList.contains('delete-button')) {
+          deleteEntry(parseInt(e.target.dataset.id));
+        }
+      });
+    });
+  </script>
+</body>
+</html>
